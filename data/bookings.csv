@@ -1,0 +1,4 @@
+id,user_id,sendatsu_id,selected_method,auto_fallback_note_ja,auto_fallback_note_en,scene,preferred_date,message,status,created_at
+B001,U001,S001,zoom,マイページ設定の第1希望（ZOOM）が自動選択されました,Your 1st preference (ZOOM) was automatically selected,1日体験・事前相談,2026-12-06,1番札所霊山寺周辺の1日体験歩き遍路の服装や持ち物を事前にZOOMで相談したいです。,confirmed,2026-11-15 10:20
+B002,U001,S002,email,※第1希望（ZOOM）は先達さんが非対応のため、第2希望（メール）が自動選択されました,※Your 1st preference (ZOOM) is unavailable; 2nd preference (Email) was auto-selected,半日同行,2026-12-12,木曜日に1〜3番札所の作法と納経の流れを教えていただけますか？,pending,2026-11-16 18:05
+B003,U003,S006,zoom,マイページ設定の第1希望（ZOOM）が自動選択されました,Your 1st preference (ZOOM) was automatically selected,事前相談,2026-12-20,I am walking through Kochi in December. Could we have a German ZOOM briefing beforehand?,confirmed,2026-11-14 21:15

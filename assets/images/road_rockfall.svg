@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#D9E2D5"/>
+  <!-- Forest background -->
+  <path d="M0 0 L400 0 L400 150 L0 150 Z" fill="#3A5F41"/>
+  <path d="M20 150 L60 40 L100 150 Z" fill="#28462E"/>
+  <path d="M80 150 L130 25 L180 150 Z" fill="#315438"/>
+  <path d="M250 150 L300 35 L350 150 Z" fill="#28462E"/>
+  <path d="M320 150 L365 55 L405 150 Z" fill="#315438"/>
+  <!-- Mountain trail -->
+  <path d="M0 150 Q180 130 400 165 L400 240 L0 240 Z" fill="#8C7355"/>
+  <path d="M70 240 Q180 160 320 148 L360 155 Q230 185 180 240 Z" fill="#B59B7A"/>
+  <!-- Fallen Boulder -->
+  <path d="M125 170 L145 112 L198 102 L222 135 L210 176 L145 182 Z" fill="#7D7B76" stroke="#575550" stroke-width="3"/>
+  <path d="M145 112 L175 135 L210 176" fill="none" stroke="#5C5A55" stroke-width="2"/>
+  <ellipse cx="115" cy="178" rx="14" ry="8" fill="#6E6C67"/>
+  <ellipse cx="230" cy="175" rx="10" ry="6" fill="#6E6C67"/>
+  <!-- Safety Cone -->
+  <path d="M242 195 L254 148 L266 195 Z" fill="#E65100"/>
+  <rect x="236" y="193" width="36" height="6" rx="2" fill="#BF360C"/>
+  <rect x="249" y="166" width="10" height="6" fill="#FFFFFF"/>
+  <!-- Alert badge -->
+  <rect x="14" y="14" width="152" height="32" rx="8" fill="#E65100" opacity="0.92"/>
+  <text x="90" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">⚠ 落石注意 / Rockfall</text>
+</svg>

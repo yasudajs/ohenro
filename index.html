@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2E5A44">
+  <meta name="description" content="初めてのお遍路に挑戦する旅行者と公認先達をつなぐマッチング＆遍路道情報共有アプリ">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="お遍路コネクター">
+  <title>お遍路コネクター | Ohenro Connector</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <img src="./assets/icons/icon.svg" alt="Ohenro Connector" class="brand-icon">
+        <div class="brand-text">
+          <span class="brand-title" data-i18n="appName">お遍路コネクター</span>
+          <span class="brand-subtitle" data-i18n="appSubtitle">初めての一歩に経験者の安心を重ねて</span>
+        </div>
+      </div>
+
+      <nav class="pc-nav" aria-label="メインナビゲーション">
+        <button class="nav-tab active" data-view="search" data-i18n="navSearch">先達を探す</button>
+        <button class="nav-tab" data-view="map" data-i18n="navMap">遍路道マップ</button>
+        <button class="nav-tab" data-view="register" data-i18n="navRegister">先達登録バンク</button>
+        <button class="nav-tab" data-view="mypage" data-i18n="navMyPage">マイページ</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="pwaInstallBtn" class="btn btn-sm pwa-install-btn" data-i18n="btnInstallPwa">アプリをインストール</button>
+        <select id="langSelect" class="lang-select" aria-label="Language"></select>
+        <div id="headerAuthArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- VIEW 1: Sendatsu Search & Matching -->
+    <section id="view-search" class="view-section active">
+      <div class="hero-banner">
+        <div class="hero-top-row">
+          <span class="demo-chip" data-i18n="demoBadge">デモ版（CSVデータ＋ローカル保存）</span>
+        </div>
+        <h1 data-i18n="heroTitle">お遍路したい人と公認先達をつなぐ</h1>
+        <p data-i18n="heroDesc">宿泊予約のように自由に先達さんを探せます。相談・学習・同行のマッチング申込時にはログインしてご希望の連絡手段でつながりましょう。</p>
+      </div>
+
+      <!-- Model Cases A-F (資料p.14-20) -->
+      <div class="cases-box">
+        <div class="cases-header">
+          <h2>💡 <span data-i18n="casesTitle">紹介事例から探す（資料モデルケース）</span></h2>
+          <button type="button" id="clearFiltersBtn" class="btn btn-sm btn-ghost" data-i18n="casesClear">条件をクリア</button>
+        </div>
+        <div class="cases-grid" id="casesGrid"></div>
+      </div>
+
+      <div class="search-layout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-panel collapsed" id="filterPanel">
+          <button type="button" class="btn btn-outline btn-block mobile-filter-toggle" id="mobileFilterToggle">
+            <span>🔍 <span data-i18n="filterTitle">条件で絞り込む</span></span>
+            <span id="filterToggleArrow">▼</span>
+          </button>
+          <div class="filter-body" id="filterBody">
+            <h3 style="margin:0 0 12px; color:var(--primary); font-size:1rem;" data-i18n="filterTitle">条件で絞り込む</h3>
+
+            <div class="filter-group">
+              <label for="fKeyword" data-i18n="filterKeyword">キーワード検索</label>
+              <input type="text" id="fKeyword" class="form-control" data-i18n-placeholder="filterKeywordPlaceholder" placeholder="氏名、札所、エリア等...">
+            </div>
+
+            <div class="filter-group">
+              <label for="fPrefecture" data-i18n="filterPrefecture">活動できる地域（都道府県）</label>
+              <select id="fPrefecture" class="form-control"></select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fArea" data-i18n="filterArea">詳細エリア</label>
+              <select id="fArea" class="form-control"></select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fLanguage" data-i18n="filterLanguage">対応言語</label>
+              <select id="fLanguage" class="form-control"></select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fMethod" data-i18n="filterMethod">対応連絡手段</label>
+              <select id="fMethod" class="form-control"></select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fSpecialty" data-i18n="filterSpecialty">案内形式・得意分野</label>
+              <select id="fSpecialty" class="form-control"></select>
+            </div>
+
+            <div class="filter-group">
+              <label for="fRank" data-i18n="filterRank">公認先達階級</label>
+              <select id="fRank" class="form-control"></select>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Search Results -->
+        <div>
+          <div class="results-bar">
+            <span id="resultsCountText"></span>
+          </div>
+          <div class="sendatsu-grid" id="sendatsuGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Pilgrimage Trail Info Map (Leaflet) -->
+    <section id="view-map" class="view-section">
+      <div class="section-header-card">
+        <div>
+          <h2 data-i18n="mapTitle">遍路道の情報共有マップ</h2>
+          <p data-i18n="mapDesc">先達さんや経験者から寄せられた落石・運休・冠水・お接待などの最新情報です。地図上のピンをタップすると詳細が確認できます。</p>
+        </div>
+        <button type="button" id="openPostRoadBtn" class="btn btn-secondary" data-i18n="mapBtnPost">＋ 遍路道情報を投稿する</button>
+      </div>
+
+      <div class="map-filter-bar" id="mapCategoryFilter"></div>
+
+      <div class="map-layout">
+        <div>
+          <div id="leafletMap" class="leaflet-box"></div>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin:6px 0 0;">📍 <span data-i18n="mapTapHint">ピンをタップして詳細を表示</span></p>
+        </div>
+        <div>
+          <h3 style="margin:0 0 10px; font-size:1rem; color:var(--primary);" data-i18n="mapListTitle">共有されている情報一覧</h3>
+          <div class="road-list" id="roadInfoList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Sendatsu Registration Bank -->
+    <section id="view-register" class="view-section">
+      <div class="section-header-card">
+        <div>
+          <h2 data-i18n="regTitle">公認先達の登録バンク（先達さん向け）</h2>
+          <p data-i18n="regDesc">資料p.12-13に基づく先達プロフィール登録フォームです。登録すると即座に検索一覧に反映され、デモ体験できます。</p>
+        </div>
+        <button type="button" id="autofillSendatsuBtn" class="btn btn-outline btn-sm" data-i18n="regBtnAutofill">デモ入力例をセット</button>
+      </div>
+
+      <form id="sendatsuRegForm">
+        <div class="panel-card">
+          <h3 data-i18n="regSecBasic">基本情報</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="regName" data-i18n="regName">氏名 *</label>
+              <input type="text" id="regName" class="form-control" required placeholder="例：阿波 太郎">
+            </div>
+            <div class="form-field">
+              <label for="regAge" data-i18n="regAge">年齢（歳） *</label>
+              <input type="number" id="regAge" class="form-control" required min="18" max="100" placeholder="55">
+            </div>
+            <div class="form-field">
+              <label for="regAddress" data-i18n="regAddress">住所（都道府県・市区町村） *</label>
+              <input type="text" id="regAddress" class="form-control" required placeholder="例：徳島県小松島市">
+            </div>
+            <div class="form-field">
+              <label for="regNationality" data-i18n="regNationality">国籍 *</label>
+              <input type="text" id="regNationality" class="form-control" required value="日本">
+            </div>
+            <div class="form-field full">
+              <label data-i18n="regAvatar">プロフィールアイコン選択</label>
+              <div class="avatar-picker" id="regAvatarPicker"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="regSecCert">公認先達資格情報</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="regCertNo" data-i18n="regCertNo">公認先達番号 *</label>
+              <input type="text" id="regCertNo" class="form-control" required placeholder="例：15800">
+            </div>
+            <div class="form-field">
+              <label for="regRank" data-i18n="regRank">先達階級 *</label>
+              <select id="regRank" class="form-control" required></select>
+            </div>
+            <div class="form-field">
+              <label for="regCertYear" data-i18n="regCertYear">先達取得年（西暦） *</label>
+              <input type="number" id="regCertYear" class="form-control" required min="1950" max="2026" placeholder="2019">
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="regSecSkill">対応言語・活動できる地域</h3>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label data-i18n="filterLanguage">対応言語 *</label>
+              <div class="check-grid" id="regLanguagesGrid"></div>
+            </div>
+            <div class="form-field full">
+              <label for="regOtherLang" data-i18n="regOtherLang">その他の言語（任意）</label>
+              <input type="text" id="regOtherLang" class="form-control" placeholder="例：スペイン語 / Spanish">
+            </div>
+            <div class="form-field full">
+              <label data-i18n="detailAreas">活動できる地域 *</label>
+              <div class="check-grid" id="regAreasGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="regSecComm">やり取り手段の可否</h3>
+          <div class="form-grid">
+            <div class="form-field">
+              <label>ZOOMなどでのやり取り</label>
+              <div class="check-grid">
+                <label class="check-chip"><input type="radio" name="regZoom" value="true" checked> <span data-i18n="available">可</span></label>
+                <label class="check-chip"><input type="radio" name="regZoom" value="false"> <span data-i18n="unavailable">不可</span></label>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>メールでのやり取り</label>
+              <div class="check-grid">
+                <label class="check-chip"><input type="radio" name="regEmail" value="true" checked> <span data-i18n="available">可</span></label>
+                <label class="check-chip"><input type="radio" name="regEmail" value="false"> <span data-i18n="unavailable">不可</span></label>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>通話（電話）でのやり取り</label>
+              <div class="check-grid">
+                <label class="check-chip"><input type="radio" name="regPhone" value="true"> <span data-i18n="available">可</span></label>
+                <label class="check-chip"><input type="radio" name="regPhone" value="false" checked> <span data-i18n="unavailable">不可</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="regSecDetail">得意分野・案内条件</h3>
+          <div class="form-grid">
+            <div class="form-field full">
+              <label data-i18n="filterSpecialty">得意分野・案内形式 *</label>
+              <div class="check-grid" id="regSpecialtiesGrid"></div>
+            </div>
+            <div class="form-field">
+              <label for="regSchedule" data-i18n="regSchedule">対応可能日時・スケジュール</label>
+              <input type="text" id="regSchedule" class="form-control" placeholder="例：土日の午前中心・事前ZOOMは平日夜可">
+            </div>
+            <div class="form-field">
+              <label for="regFee" data-i18n="regFee">費用目安・条件</label>
+              <input type="text" id="regFee" class="form-control" placeholder="例：事前相談無料・同行は交通費実費">
+            </div>
+            <div class="form-field full">
+              <label for="regBio" data-i18n="regBio">自己紹介・初心者へのメッセージ *</label>
+              <textarea id="regBio" class="form-control" rows="3" required placeholder="初心者の不安に寄り添ってご案内します！"></textarea>
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary btn-block" data-i18n="regSubmit">登録バンクに登録する（一覧へ反映）</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 4: My Page -->
+    <section id="view-mypage" class="view-section">
+      <div id="mypageContent"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div data-i18n="footerSafety">安全・信頼への取り組み：公認先達資格表示／費用透明化／安全計画確認／個人情報保護</div>
+      <div style="margin-top:4px;" data-i18n="footerLegal">※本アプリはプロトタイプデモです。データ保存はブラウザ内（localStorage）で行われます。</div>
+      <div id="iosPwaHint" style="margin-top:6px; color:var(--primary); font-weight:600;" data-i18n="pwaIosGuide"></div>
+      <div class="footer-actions">
+        <button type="button" id="resetDemoBtn" class="btn btn-sm btn-ghost" data-i18n="btnResetDemo">デモ初期化</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <button class="bottom-nav-btn active" data-view="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <span data-i18n="navSearch">先達を探す</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span data-i18n="navMap">遍路道マップ</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="register">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      <span data-i18n="navRegister">先達登録バンク</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="mypage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="navMyPage">マイページ</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Sendatsu Detail -->
+  <div class="modal-backdrop" id="modalDetail" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalDetailTitle">先達プロフィール</h2>
+        <button type="button" class="modal-close" data-close-modal="modalDetail">✕</button>
+      </div>
+      <div id="modalDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Auth (Login / Register) -->
+  <div class="modal-backdrop" id="modalAuth" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalAuthTitle">ログイン / 新規登録</h2>
+        <button type="button" class="modal-close" data-close-modal="modalAuth">✕</button>
+      </div>
+      <div id="modalAuthBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Matching Booking -->
+  <div class="modal-backdrop" id="modalBooking" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 data-i18n="bookingTitle">マッチングを申し込む</h2>
+        <button type="button" class="modal-close" data-close-modal="modalBooking">✕</button>
+      </div>
+      <div id="modalBookingBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Post Road Info -->
+  <div class="modal-backdrop" id="modalPostRoad" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 data-i18n="postModalTitle">遍路道の情報を投稿する（デモ）</h2>
+        <button type="button" class="modal-close" data-close-modal="modalPostRoad">✕</button>
+      </div>
+      <div id="modalPostRoadBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Leaflet JS & App Entry -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

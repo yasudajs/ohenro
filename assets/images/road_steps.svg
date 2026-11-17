@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#CFDCD1"/>
+  <path d="M0 0 L400 0 L400 240 L0 240 Z" fill="#4C6B50"/>
+  <!-- Stone Steps -->
+  <polygon points="80,240 320,240 300,205 100,205" fill="#9E9E9E" stroke="#616161" stroke-width="2"/>
+  <polygon points="100,205 300,205 282,172 118,172" fill="#BDBDBD" stroke="#616161" stroke-width="2"/>
+  <polygon points="118,172 282,172 266,142 134,142" fill="#9E9E9E" stroke="#616161" stroke-width="2"/>
+  <polygon points="134,142 266,142 252,115 148,115" fill="#BDBDBD" stroke="#616161" stroke-width="2"/>
+  <polygon points="148,115 252,115 240,92 160,92" fill="#9E9E9E" stroke="#616161" stroke-width="2"/>
+  <!-- Wet leaves -->
+  <ellipse cx="165" cy="190" rx="9" ry="4" fill="#D84315" transform="rotate(-15 165 190)"/>
+  <ellipse cx="235" cy="160" rx="8" ry="4" fill="#EF6C00" transform="rotate(20 235 160)"/>
+  <ellipse cx="195" cy="222" rx="10" ry="5" fill="#827717" transform="rotate(10 195 222)"/>
+  <!-- Badge -->
+  <rect x="14" y="14" width="184" height="32" rx="8" fill="#E65100" opacity="0.92"/>
+  <text x="106" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">⚠ 石段滑り注意 / Slippery</text>
+</svg>

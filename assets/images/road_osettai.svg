@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#F2EDE2"/>
+  <!-- Wooden Porch -->
+  <rect x="0" y="145" width="400" height="95" fill="#C8A986"/>
+  <line x1="0" y1="175" x2="400" y2="175" stroke="#B08E6B" stroke-width="2"/>
+  <line x1="0" y1="205" x2="400" y2="205" stroke="#B08E6B" stroke-width="2"/>
+  <!-- Green Hills -->
+  <path d="M0 145 Q120 70 250 115 Q330 85 400 120 L400 145 L0 145 Z" fill="#81A684" opacity="0.6"/>
+  <!-- Tea Cup & Sweets -->
+  <rect x="120" y="148" width="160" height="18" rx="4" fill="#795548"/>
+  <path d="M150 110 L186 110 L182 148 L154 148 Z" fill="#F5F5F0" stroke="#8D6E63" stroke-width="2"/>
+  <ellipse cx="168" cy="110" rx="18" ry="4" fill="#7CB342"/>
+  <circle cx="228" cy="138" r="12" fill="#F48FB1"/>
+  <circle cx="246" cy="140" r="11" fill="#A5D6A7"/>
+  <!-- Steam -->
+  <path d="M162 100 Q157 88 164 78" fill="none" stroke="#90A4AE" stroke-width="2" stroke-linecap="round"/>
+  <path d="M174 100 Q179 88 172 78" fill="none" stroke="#90A4AE" stroke-width="2" stroke-linecap="round"/>
+  <!-- Badge -->
+  <rect x="14" y="14" width="180" height="32" rx="8" fill="#2E5A44" opacity="0.92"/>
+  <text x="104" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">🍵 お接待・休憩 / Rest Spot</text>
+</svg>

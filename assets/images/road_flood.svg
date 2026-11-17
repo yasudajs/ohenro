@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <rect width="400" height="240" fill="#B9CBD9"/>
+  <!-- Sky & Clouds -->
+  <path d="M0 0 L400 0 L400 110 L0 110 Z" fill="#CFD8DC"/>
+  <ellipse cx="90" cy="45" rx="55" ry="22" fill="#ECEFF1"/>
+  <ellipse cx="290" cy="35" rx="65" ry="25" fill="#B0BEC5"/>
+  <!-- Flooded River -->
+  <path d="M0 115 L400 115 L400 240 L0 240 Z" fill="#607D8B"/>
+  <path d="M20 140 Q90 132 160 140 T320 140" fill="none" stroke="#90A4AE" stroke-width="3"/>
+  <path d="M60 175 Q140 165 230 175 T380 175" fill="none" stroke="#90A4AE" stroke-width="3"/>
+  <!-- Partially submerged bridge -->
+  <path d="M130 120 L270 120 L310 240 L90 240 Z" fill="#8D99AE" opacity="0.55"/>
+  <path d="M110 158 Q200 150 290 158 L300 182 Q200 172 100 182 Z" fill="#455A64" opacity="0.8"/>
+  <!-- Roadblock Sign (資料p.24-25川島潜水橋風) -->
+  <rect x="42" y="128" width="95" height="96" rx="4" fill="#FFFFFF" stroke="#37474F" stroke-width="2"/>
+  <circle cx="64" cy="148" r="11" fill="#D32F2F"/>
+  <rect x="57" y="146" width="14" height="4" fill="#FFFFFF"/>
+  <text x="90" y="178" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="13" fill="#D32F2F">全面通行止</text>
+  <text x="90" y="198" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="#263238">川島潜水橋</text>
+  <text x="90" y="214" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#546E7A">冠水のため</text>
+  <!-- Alert badge -->
+  <rect x="14" y="14" width="184" height="32" rx="8" fill="#C62828" opacity="0.92"/>
+  <text x="106" y="35" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#FFFFFF">🌊 通行止め / Road Blocked</text>
+</svg>

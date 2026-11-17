@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#2E5A44"/>
+  <circle cx="256" cy="256" r="210" fill="none" stroke="#B88646" stroke-width="10" opacity="0.6"/>
+  <!-- Sugegasa (Conical Hat) -->
+  <path d="M256 105 L432 255 Q256 285 80 255 Z" fill="#E8D3A2" stroke="#B88646" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M256 105 L312 263 Q256 270 200 263 Z" fill="#DFC384" opacity="0.7"/>
+  <circle cx="256" cy="112" r="14" fill="#B88646"/>
+  <!-- Kongo-zue (Staff) & Wakesa Motif -->
+  <path d="M180 280 C180 350, 210 390, 256 410 C302 390, 332 350, 332 280" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <path d="M206 282 C206 335, 226 368, 256 385 C286 368, 306 335, 306 282" fill="none" stroke="#B88646" stroke-width="10" stroke-linecap="round"/>
+  <text x="256" y="232" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="34" fill="#2E5A44">同行二人</text>
+  <text x="256" y="458" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="30" fill="#F8F7F2" letter-spacing="4">OHENRO</text>
+</svg>

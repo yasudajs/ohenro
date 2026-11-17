@@ -1,0 +1,6 @@
+id,name_ja,name_en,email,password,nationality_ja,nationality_en,languages,can_zoom,can_email,can_phone,pref_1,pref_2,pref_3,phone_number,persona_ja,persona_en
+U001,佐藤 健太,Kenta Sato,sato@example.com,demo1234,日本,Japan,日本語,true,true,true,zoom,email,phone,090-1111-2222,徳島で1日歩き遍路を体験したい初心者（第1希望: ZOOM）,Beginner wanting a 1-day walking trial in Tokushima (1st: ZOOM)
+U002,田中 美咲,Misaki Tanaka,tanaka@example.com,demo1234,日本,Japan,日本語,false,true,true,email,phone,zoom,080-3333-4444,香川西部を3日間で歩きたい会社員（ZOOM不可・第1希望: メール）,Office worker planning 3 days in western Kagawa (No ZOOM / 1st: Email)
+U003,ルーカス・ウェーバー,Lukas Weber,lukas@example.com,demo1234,ドイツ,Germany,ドイツ語|英語,true,true,false,zoom,email,phone,+49-170-555-0199,高知でドイツ語案内を希望する外国人巡礼者（電話不可・第1希望: ZOOM）,German pilgrim seeking German-speaking guide in Kochi (No phone / 1st: ZOOM)
+U004,高橋 誠,Makoto Takahashi,takahashi@example.com,demo1234,日本,Japan,日本語,true,true,true,phone,zoom,email,090-5555-6666,徳島〜高知を通しで歩きたい電話派（第1希望: 電話）,Thru-walker for Tokushima-Kochi preferring phone call (1st: Phone)
+U005,鈴木 陽子,Yoko Suzuki,suzuki@example.com,demo1234,日本,Japan,日本語,true,true,false,email,zoom,phone,088-777-8888,地元公民館での作法講話や親子企画の担当者（第1希望: メール）,Community organizer planning temple etiquette talk & family walk (1st: Email)
