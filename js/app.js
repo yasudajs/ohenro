@@ -5,7 +5,8 @@ const store = new DataStore();
 
 const state = {
   lang: 'ja',
-  view: 'search',
+  view: 'home',
+  searchMode: 'map',
   activeCase: null,
   filters: {
     keyword: '',
@@ -17,9 +18,11 @@ const state = {
     rank: ''
   },
   roadCategory: 'all',
+  showTemples: true,
   map: null,
   mapMarkers: [],
   markerById: new Map(),
+  templeLayerGroup: null,
   pickedLatLng: { lat: 33.95, lng: 134.35 },
   pendingBookingSendatsuId: null,
   deferredInstallPrompt: null
@@ -37,6 +40,53 @@ const AREA_TO_PREF = {
   '高知東部': '高知', '高知中部': '高知', '高知西部': '高知',
   '東予': '愛媛', '中予': '愛媛', '南予': '愛媛',
   '東讃': '香川', '中讃': '香川', '西讃': '香川'
+};
+
+const AREA_META = {
+  '徳島北部': {
+    pref: '徳島', rangeJa: '1〜17番', rangeEn: '#1-17', fill: '#CDE6D5',
+    points: '445,105 605,95 620,165 445,165', lx: 530, ly: 130
+  },
+  '徳島南部': {
+    pref: '徳島', rangeJa: '18〜23番', rangeEn: '#18-23', fill: '#B4D9C1',
+    points: '445,165 620,165 605,245 480,255 445,215', lx: 535, ly: 205
+  },
+  '高知東部': {
+    pref: '高知', rangeJa: '24〜28番', rangeEn: '#24-28', fill: '#FADEC9',
+    points: '380,215 445,215 480,255 495,335 455,345 425,280 375,270', lx: 432, ly: 262
+  },
+  '高知中部': {
+    pref: '高知', rangeJa: '29〜36番', rangeEn: '#29-36', fill: '#F7C9AA',
+    points: '225,215 380,215 375,270 250,295 220,275', lx: 302, ly: 252
+  },
+  '高知西部': {
+    pref: '高知', rangeJa: '37〜39番', rangeEn: '#37-39', fill: '#F2B58D',
+    points: '105,260 220,275 250,295 190,370 120,385 95,330', lx: 162, ly: 325
+  },
+  '南予': {
+    pref: '愛媛', rangeJa: '40〜43番', rangeEn: '#40-43', fill: '#FFE5B4',
+    points: '45,210 145,190 175,220 225,215 220,275 105,260 60,260', lx: 135, ly: 230
+  },
+  '中予': {
+    pref: '愛媛', rangeJa: '44〜53番', rangeEn: '#44-53', fill: '#FFD584',
+    points: '130,120 235,120 235,215 175,220 145,190', lx: 188, ly: 165
+  },
+  '東予': {
+    pref: '愛媛', rangeJa: '54〜65番', rangeEn: '#54-65', fill: '#FBC25B',
+    points: '185,62 275,62 340,115 340,215 235,215 235,120 185,120', lx: 285, ly: 150
+  },
+  '西讃': {
+    pref: '香川', rangeJa: '66〜77番', rangeEn: '#66-77', fill: '#D2E7F5',
+    points: '340,70 430,60 430,130 340,130', lx: 385, ly: 98
+  },
+  '中讃': {
+    pref: '香川', rangeJa: '78〜82番', rangeEn: '#78-82', fill: '#B5D7EE',
+    points: '430,55 510,50 510,105 445,105 430,115', lx: 470, ly: 80
+  },
+  '東讃': {
+    pref: '香川', rangeJa: '83〜88番', rangeEn: '#83-88', fill: '#97C5E6',
+    points: '510,50 605,60 605,95 510,105', lx: 558, ly: 78
+  }
 };
 
 const LANGUAGES_ALL = ['日本語', '英語', 'フランス語', '中国語', 'ドイツ語', '韓国語'];
@@ -168,7 +218,7 @@ function setupNavigation() {
   });
 
   const brand = document.getElementById('brandHomeBtn');
-  brand.addEventListener('click', () => switchView('search'));
+  brand.addEventListener('click', () => switchView('home'));
 }
 
 function switchView(viewName) {
@@ -262,6 +312,8 @@ function applyTranslations() {
 
 function renderAll() {
   renderHeaderAuth();
+  renderSearchModeTabs();
+  renderShikokuAreaMap();
   renderCases();
   renderFilterOptions();
   renderSendatsuResults();
@@ -351,18 +403,162 @@ function populateSelect(id, options, currentVal, groupKey) {
 function renderFilterOptions() {
   document.getElementById('fKeyword').value = state.filters.keyword;
   populateSelect('fPrefecture', ['徳島', '香川', '愛媛', '高知'], state.filters.prefecture, 'prefectures');
-  populateSelect('fArea', AREAS_ALL, state.filters.area, 'areas');
+
+  const areaOptions = state.filters.prefecture
+    ? AREAS_ALL.filter((a) => AREA_TO_PREF[a] === state.filters.prefecture)
+    : AREAS_ALL;
+  const areaSelect = document.getElementById('fArea');
+  areaSelect.innerHTML = `<option value="">${esc(tr('filterAll'))}</option>` +
+    areaOptions.map((val) => {
+      const meta = AREA_META[val];
+      const range = state.lang === 'en' ? meta.rangeEn : meta.rangeJa;
+      const label = `${translateValue('areas', val, state.lang)} (${range})`;
+      return `<option value="${esc(val)}">${esc(label)}</option>`;
+    }).join('');
+  areaSelect.value = state.filters.area || '';
+
   populateSelect('fLanguage', LANGUAGES_ALL, state.filters.language, 'languages');
   populateSelect('fMethod', ['zoom', 'email', 'phone'], state.filters.method, 'methods');
   populateSelect('fSpecialty', SPECIALTIES_ALL, state.filters.specialty, 'specialties');
   populateSelect('fRank', RANKS_ALL, state.filters.rank, 'ranks');
 }
 
+function switchSearchMode(mode) {
+  state.searchMode = mode === 'detail' ? 'detail' : 'map';
+  renderSearchModeTabs();
+}
+
+function renderSearchModeTabs() {
+  const mapPane = document.getElementById('searchMapPane');
+  const detailPane = document.getElementById('searchDetailPane');
+  if (!mapPane || !detailPane) return;
+
+  const isMap = state.searchMode === 'map';
+  mapPane.style.display = isMap ? 'block' : 'none';
+  detailPane.style.display = isMap ? 'none' : 'block';
+
+  document.querySelectorAll('.search-mode-tab').forEach((btn) => {
+    const active = btn.dataset.searchMode === state.searchMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+}
+
+function renderShikokuAreaMap() {
+  const container = document.getElementById('shikokuAreaMapCard');
+  if (!container) return;
+
+  const selectedArea = state.filters.area;
+  const temples = store.getTemples();
+  const areaTemples = selectedArea ? temples.filter((tp) => tp.area === selectedArea) : [];
+
+  const regionsSvg = Object.entries(AREA_META).map(([areaKey, meta]) => {
+    const isActive = selectedArea === areaKey;
+    const areaLabel = translateValue('areas', areaKey, state.lang);
+    const shortLabel = state.lang === 'en' ? areaLabel.replace(/^(Tokushima|Kochi|Ehime|Kagawa)\s+/, '') : areaKey;
+    const rangeText = state.lang === 'en' ? meta.rangeEn : meta.rangeJa;
+    return `
+      <g class="area-region-group ${isActive ? 'active' : ''}" data-map-area="${esc(areaKey)}" role="button" tabindex="0" aria-label="${esc(areaLabel)} ${esc(rangeText)}">
+        <polygon class="area-region ${isActive ? 'active' : ''}" points="${meta.points}" fill="${meta.fill}" />
+        <text class="area-label-title" x="${meta.lx}" y="${meta.ly - 4}">${esc(shortLabel)}</text>
+        <text class="area-label-range" x="${meta.lx}" y="${meta.ly + 13}">${esc(rangeText)}</text>
+      </g>
+    `;
+  }).join('');
+
+  const summaryHtml = selectedArea
+    ? `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong style="color:var(--primary);">${esc(tr('areaMapSelectedLabel'))}:</strong>
+          <span style="font-weight:800; font-size:1rem;">${esc(translateValue('areas', selectedArea, state.lang))}</span>
+          <span class="tag" style="margin-left:4px;">${esc(state.lang === 'en' ? AREA_META[selectedArea].rangeEn : AREA_META[selectedArea].rangeJa)}</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline" id="areaMapToDetailBtn">${esc(tr('areaMapSwitchDetail'))} →</button>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700; margin-bottom:4px;">${esc(tr('areaMapTemplesLabel'))}:</div>
+        <div class="temple-chip-list">
+          ${areaTemples.map((tp) => `<span class="temple-chip">${tp.number}. ${esc(pickLocalized(tp, 'name'))}</span>`).join('')}
+        </div>
+      </div>
+    `
+    : `<div style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">${esc(tr('areaMapNoneSelected'))}</div>`;
+
+  container.innerHTML = `
+    <div class="shikoku-map-header">
+      <div>
+        <h3>🗺 ${esc(tr('areaMapTitle'))}</h3>
+        <p>${esc(tr('areaMapHint'))}</p>
+      </div>
+      ${selectedArea ? `<button type="button" class="btn btn-sm btn-ghost" id="areaMapAllBtn">${esc(tr('areaMapAllBtn'))}</button>` : ''}
+    </div>
+
+    <div class="shikoku-svg-wrap">
+      <svg viewBox="20 30 620 380" class="shikoku-svg" role="img" aria-label="${esc(tr('areaMapTitle'))}">
+        ${regionsSvg}
+      </svg>
+    </div>
+
+    <div class="area-selection-summary">
+      ${summaryHtml}
+    </div>
+  `;
+
+  container.querySelectorAll('[data-map-area]').forEach((el) => {
+    const selectArea = () => {
+      const areaKey = el.dataset.mapArea;
+      state.activeCase = null;
+      if (state.filters.area === areaKey) {
+        state.filters.area = '';
+        state.filters.prefecture = '';
+      } else {
+        state.filters.area = areaKey;
+        state.filters.prefecture = AREA_TO_PREF[areaKey] || '';
+      }
+      renderCases();
+      renderFilterOptions();
+      renderShikokuAreaMap();
+      renderSendatsuResults();
+    };
+    el.addEventListener('click', selectArea);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectArea();
+      }
+    });
+  });
+
+  const allBtn = document.getElementById('areaMapAllBtn');
+  if (allBtn) {
+    allBtn.addEventListener('click', () => {
+      state.activeCase = null;
+      state.filters.area = '';
+      state.filters.prefecture = '';
+      renderCases();
+      renderFilterOptions();
+      renderShikokuAreaMap();
+      renderSendatsuResults();
+    });
+  }
+
+  const toDetailBtn = document.getElementById('areaMapToDetailBtn');
+  if (toDetailBtn) {
+    toDetailBtn.addEventListener('click', () => switchSearchMode('detail'));
+  }
+}
+
 function setupFilterEvents() {
+  document.querySelectorAll('.search-mode-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchSearchMode(btn.dataset.searchMode));
+  });
+
   document.getElementById('clearFiltersBtn').addEventListener('click', () => {
     resetFilters();
     renderCases();
     renderFilterOptions();
+    renderShikokuAreaMap();
     renderSendatsuResults();
   });
 
@@ -380,7 +576,17 @@ function setupFilterEvents() {
     document.getElementById(elId).addEventListener(evt, (e) => {
       state.activeCase = null;
       state.filters[key] = e.target.value;
+      if (key === 'prefecture') {
+        if (state.filters.area && AREA_TO_PREF[state.filters.area] !== state.filters.prefecture) {
+          state.filters.area = '';
+        }
+        renderFilterOptions();
+      } else if (key === 'area' && state.filters.area) {
+        state.filters.prefecture = AREA_TO_PREF[state.filters.area] || '';
+        renderFilterOptions();
+      }
       renderCases();
+      renderShikokuAreaMap();
       renderSendatsuResults();
     });
   });
@@ -1170,14 +1376,24 @@ function renderMapCategoryFilter() {
     <button type="button" class="cat-chip ${state.roadCategory === c.key ? 'active' : ''}" data-cat="${c.key}">
       ${esc(tr(c.labelKey))}
     </button>
-  `).join('');
+  `).join('') + `
+    <button type="button" id="toggleTemplesBtn" class="cat-chip temple-toggle ${state.showTemples ? 'active' : ''}" aria-pressed="${state.showTemples}">
+      ⛩ ${esc(tr('mapToggleTemples'))}
+    </button>
+  `;
 
-  bar.querySelectorAll('.cat-chip').forEach((btn) => {
+  bar.querySelectorAll('.cat-chip[data-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.roadCategory = btn.dataset.cat;
       renderMapCategoryFilter();
       renderRoadInfo();
     });
+  });
+
+  document.getElementById('toggleTemplesBtn').addEventListener('click', () => {
+    state.showTemples = !state.showTemples;
+    renderMapCategoryFilter();
+    renderTempleMarkers();
   });
 }
 
@@ -1197,6 +1413,68 @@ function ensureLeafletMap() {
   });
 
   renderRoadInfo();
+  renderTempleMarkers();
+}
+
+function renderTempleMarkers() {
+  if (!state.map) return;
+  if (state.templeLayerGroup) {
+    state.templeLayerGroup.remove();
+    state.templeLayerGroup = null;
+  }
+  if (!state.showTemples) return;
+
+  const group = L.layerGroup();
+  const temples = store.getTemples();
+
+  temples.forEach((tp) => {
+    if (Number.isNaN(tp.lat) || Number.isNaN(tp.lng)) return;
+    const name = pickLocalized(tp, 'name');
+    const areaLabel = translateValue('areas', tp.area, state.lang);
+    const titleText = state.lang === 'en' ? `Temple #${tp.number} ${name}` : `第${tp.number}番 ${name}`;
+
+    const icon = L.divIcon({
+      className: 'custom-temple-pin',
+      html: `<div class="temple-pin-badge">${tp.number}</div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11],
+      popupAnchor: [0, -10]
+    });
+
+    const popupHtml = `
+      <div class="road-popup">
+        <div style="font-size:0.74rem; color:#2E5A44; font-weight:700;">⛩ ${esc(areaLabel)}</div>
+        <h4>${esc(titleText)}</h4>
+        <button type="button" class="btn btn-sm btn-primary temple-jump-btn" data-jump-area="${esc(tp.area)}" style="margin-top:6px; width:100%;">
+          ${esc(tr('mapTempleFindSendatsu'))}
+        </button>
+      </div>
+    `;
+
+    const marker = L.marker([tp.lat, tp.lng], { icon, zIndexOffset: -200 }).bindPopup(popupHtml, { maxWidth: 230 });
+    marker.on('popupopen', (evt) => {
+      const btn = evt.popup.getElement()?.querySelector('.temple-jump-btn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const areaKey = btn.dataset.jumpArea;
+          state.activeCase = null;
+          state.filters.area = areaKey;
+          state.filters.prefecture = AREA_TO_PREF[areaKey] || '';
+          state.searchMode = 'map';
+          renderCases();
+          renderFilterOptions();
+          renderSearchModeTabs();
+          renderShikokuAreaMap();
+          renderSendatsuResults();
+          switchView('search');
+        });
+      }
+    });
+    group.addLayer(marker);
+  });
+
+  group.addTo(state.map);
+  state.templeLayerGroup = group;
 }
 
 function createPinIcon(category) {
@@ -1232,6 +1510,8 @@ function renderRoadInfo() {
     const body = pickLocalized(r, 'body');
     const sender = store.getSendatsuById(r.sendatsu_id);
     const senderName = sender ? pickLocalized(sender, 'name') : '公認先達';
+    const senderRank = sender ? pickLocalized(sender, 'rank') : '';
+    const senderLabel = senderRank ? `${senderName}（${senderRank}）` : senderName;
 
     return `
       <div class="road-card" data-road-id="${esc(r.id)}">
@@ -1239,9 +1519,12 @@ function renderRoadInfo() {
         <div style="min-width:0; flex:1;">
           <span class="road-cat-badge ${esc(r.category)}">${esc(translateValue('categories', r.category, state.lang))}</span>
           <div style="font-weight:700; font-size:0.92rem;">${esc(title)}</div>
+          <div class="road-meta-bar">
+            <span>👤 ${esc(senderLabel)}</span>
+            <span>📅 ${esc(r.posted_at)}</span>
+          </div>
           <div style="font-size:0.78rem; color:var(--primary); font-weight:600;">📍 ${esc(location)}</div>
           <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${esc(body)}</div>
-          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">👤 ${esc(senderName)} ・ ${esc(r.posted_at)}</div>
         </div>
       </div>
     `;
@@ -1271,22 +1554,27 @@ function renderRoadInfo() {
     const altBody = state.lang === 'en' ? r.body_ja : r.body_en;
     const sender = store.getSendatsuById(r.sendatsu_id);
     const senderName = sender ? pickLocalized(sender, 'name') : '公認先達';
+    const senderRank = sender ? pickLocalized(sender, 'rank') : '';
+    const senderLabel = senderRank ? `${senderName}（${senderRank}）` : senderName;
 
     const popupHtml = `
       <div class="road-popup">
         <img src="./${esc(r.image || 'assets/images/road_rockfall.svg')}" alt="${esc(title)}">
         <span class="road-cat-badge ${esc(r.category)}">${esc(translateValue('categories', r.category, state.lang))}</span>
         <h4>${esc(title)}</h4>
-        <div style="font-size:0.76rem; color:#2E5A44; font-weight:600; margin-bottom:4px;">📍 ${esc(location)}</div>
+        <div class="road-meta-bar">
+          <span>👤 ${esc(senderLabel)}</span>
+          <span>📅 ${esc(r.posted_at)}</span>
+        </div>
+        <div style="font-size:0.75rem; color:#2E5A44; font-weight:600; margin-bottom:4px;">📍 ${esc(location)}</div>
         <p>${esc(body)}</p>
-        ${altBody ? `<p style="font-size:0.75rem; color:#666; border-top:1px dashed #ddd; padding-top:4px;">🌐 ${esc(altBody)}</p>` : ''}
-        <div style="font-size:0.72rem; color:#777;">${esc(tr('mapPostedBy'))}: ${esc(senderName)} (${esc(r.posted_at)})</div>
+        ${altBody ? `<p style="font-size:0.72rem; color:#666; border-top:1px dashed #ddd; padding-top:4px;">🌐 ${esc(altBody)}</p>` : ''}
       </div>
     `;
 
     const marker = L.marker([r.lat, r.lng], { icon: createPinIcon(r.category) })
       .addTo(state.map)
-      .bindPopup(popupHtml, { maxWidth: 280 });
+      .bindPopup(popupHtml, { maxWidth: 255, autoPanPadding: [16, 16] });
 
     state.mapMarkers.push(marker);
     state.markerById.set(r.id, marker);

@@ -117,6 +117,15 @@ function normalizeRoadInfo(raw) {
   };
 }
 
+function normalizeTemple(raw) {
+  return {
+    ...raw,
+    number: Number(raw.number),
+    lat: Number(raw.lat),
+    lng: Number(raw.lng)
+  };
+}
+
 async function fetchCSV(path) {
   const res = await fetch(path, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`Failed to fetch ${path}: ${res.status}`);
@@ -143,22 +152,29 @@ export class DataStore {
     this.baseUsers = [];
     this.baseRoadInfo = [];
     this.baseBookings = [];
+    this.baseTemples = [];
     this.loaded = false;
   }
 
   async init() {
-    const [sRaw, uRaw, rRaw, bRaw] = await Promise.all([
+    const [sRaw, uRaw, rRaw, bRaw, tRaw] = await Promise.all([
       fetchCSV('./data/sendatsu.csv'),
       fetchCSV('./data/users.csv'),
       fetchCSV('./data/road_info.csv'),
-      fetchCSV('./data/bookings.csv')
+      fetchCSV('./data/bookings.csv'),
+      fetchCSV('./data/temples.csv')
     ]);
 
     this.baseSendatsu = sRaw.map(normalizeSendatsu);
     this.baseUsers = uRaw.map(normalizeUser);
     this.baseRoadInfo = rRaw.map(normalizeRoadInfo);
     this.baseBookings = bRaw;
+    this.baseTemples = tRaw.map(normalizeTemple);
     this.loaded = true;
+  }
+
+  getTemples() {
+    return this.baseTemples;
   }
 
   getSendatsuList() {

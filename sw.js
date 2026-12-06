@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ohenro-connector-v1';
+const CACHE_NAME = 'ohenro-connector-v2';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './data/users.csv',
   './data/road_info.csv',
   './data/bookings.csv',
+  './data/temples.csv',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
